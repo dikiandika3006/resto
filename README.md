@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Resto ERP
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ERP untuk resto / F&B UMKM dengan proses masak: resep (BOM) bertingkat, HPP per porsi pakai FIFO,
+stok per lot, dan (nanti) POS, produksi batch, opname, sampai laporan keuangan.
 
-## About Laravel
+Stack: Laravel 13, Filament 5, MySQL (laragon), PHP 8.3+.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Status
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Fase 1 · Fondasi (sudah jalan)**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Master data: outlet, gudang/lokasi, satuan & konversi, kategori bahan (dengan toleransi selisih opname),
+  bahan baku / WIP / kemasan, supplier, kanal penjualan & komisi, kategori menu, alasan waste, alasan selisih stok
+- Menu dengan harga per kanal (dine-in, takeaway, GoFood, dst.) dan modifier / add-on
+- Resep (BOM) bertingkat: menu bisa memakai bahan WIP (bumbu dasar, sambal, nasi) yang punya resep sendiri
+- HPP per porsi = Σ (takaran ÷ yield bahan × harga FIFO) ÷ jumlah porsi; food cost % dan tanda merah kalau di atas target
+- Inventory dasar: stok per lot (tanggal masuk & kedaluwarsa), kartu stok, saldo awal stok (dokumen draft → posting → terkunci)
+- Semua perubahan stok lewat `App\Services\StockService` (keluar selalu FIFO)
+- Pengaturan outlet: PB1 dan service charge dalam persen (0 = tidak dipakai), pembulatan, target food cost, catatan struk
+- User & peran: pemilik, manajer, kasir, dapur, gudang
+- Dasbor: nilai stok, bahan di bawah minimum, lot hampir kedaluwarsa, menu di atas target food cost
 
-## Learning Laravel
+**Berikutnya**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Fase | Isi |
+| --- | --- |
+| 2 · Arus barang | Pembelian (PO, terima barang, bayar supplier), produksi batch dengan yield aktual, mutasi antar gudang, stok opname mingguan/harian dengan persetujuan pemilik |
+| 3 · Jualan | POS kasir + backflush stok per resep, layar dapur (KDS), tutup shift |
+| 4 · Kontrol | Waste, usage teoritis vs aktual, menu engineering |
+| 5 · Keuangan | Jurnal otomatis, kas & bank, hutang/piutang, laba rugi, arus kas, neraca, tutup buku bulanan |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi di laragon
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cd C:\laragon\www
+git clone https://github.com/dikiandika3006/resto.git
+cd resto
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database `resto` di MySQL laragon (HeidiSQL atau `mysql -u root -e "create database resto"`), lalu:
 
-## Contributing
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka http://resto.test/admin (atau `php artisan serve` lalu http://127.0.0.1:8000/admin).
 
-## Code of Conduct
+Login awal: `owner@resto.test` / `password` (ganti setelah login).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Seeder mengisi data dasar (gudang, satuan, kanal, alasan waste/selisih) dan contoh menu
+**Nasi Ayam Geprek** lengkap dengan resep bertingkat dan saldo awal stok, supaya angka HPP langsung kelihatan.
+Di lingkungan `production`, contoh data tidak diisi.
 
-## Security Vulnerabilities
+## Test
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test
+```
 
-## License
+## Aturan penting di kode
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Semua gerak stok wajib lewat `StockService::receive()` / `issue()`; jangan ubah `stock_lots.qty` langsung.
+- Dokumen yang sudah diposting tidak diedit. Koreksi lewat dokumen balik.
+- HPP dibaca dari lot FIFO (`StockService::fifoCost()`), dengan `items.last_cost` sebagai cadangan kalau stok kosong.

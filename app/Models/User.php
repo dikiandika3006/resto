@@ -19,6 +19,11 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $attributes = [
+        'role' => 'kasir',
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [
@@ -31,7 +36,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active;
+        return (bool) $this->is_active;
     }
 
     /** True kalau user punya salah satu peran. Pemilik selalu boleh. */
