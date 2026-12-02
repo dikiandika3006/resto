@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Channel;
 use App\Models\ItemCategory;
 use App\Models\Outlet;
+use App\Models\PaymentMethod;
 use App\Models\Setting;
 use App\Models\Unit;
 use App\Models\VarianceReason;
@@ -66,6 +67,16 @@ class MasterDataSeeder extends Seeder
             'TRIM' => 'Sisa trim', 'RETUR' => 'Retur pelanggan', 'SISA' => 'Sisa jualan akhir hari',
         ] as $code => $name) {
             WasteReason::firstOrCreate(['code' => $code], ['name' => $name]);
+        }
+
+        foreach ([
+            ['tunai', 'Tunai', true],
+            ['qris', 'QRIS', false],
+            ['transfer', 'Transfer bank', false],
+            ['debit', 'Kartu debit', false],
+            ['ojol', 'Saldo ojol', false],
+        ] as $i => [$code, $name, $isCash]) {
+            PaymentMethod::firstOrCreate(['code' => $code], ['name' => $name, 'is_cash' => $isCash, 'sort' => $i]);
         }
 
         foreach ([

@@ -65,13 +65,13 @@ class StockService
     }
 
     /**
-     * Stok keluar secara FIFO. Mengembalikan daftar potongan per lot beserta total biayanya.
+     * Stok keluar secara FIFO. $warehouseId null = ambil dari semua gudang (lot tertua dulu). Mengembalikan daftar potongan per lot beserta total biayanya.
      *
      * @return array{total_cost: float, lines: list<array{lot: StockLot, qty: float, unit_cost: float}>}
      */
     public function issue(
         Item $item,
-        int $warehouseId,
+        ?int $warehouseId,
         float $qty,
         string $type,
         ?Model $reference = null,
@@ -87,7 +87,7 @@ class StockService
         return DB::transaction(function () use ($item, $warehouseId, $qty, $type, $reference, $date, $notes) {
             $lots = StockLot::query()
                 ->where('item_id', $item->id)
-                ->where('warehouse_id', $warehouseId)
+                ->when($warehouseId, fn ($q) => $q->where('warehouse_id', $warehouseId))
                 ->where('qty', '>', 0)
                 ->orderBy('lot_date')
                 ->orderBy('id')
@@ -153,6 +153,34 @@ class StockService
         }
 
         return $total + $remaining * ($fallbackCost ?? (float) $item->last_cost);
+    }
+
+    /**
+     * Kembalikan stok dari gerak keluar (misal penjualan dibatalkan) ke lot asalnya, dengan harga yang sama.
+     *
+     * @param  iterable<StockMovement>  $movements
+     */
+    public function reverse(iterable $movements, string $type, ?Model $reference = null, ?string $notes = null): void
+    {
+        DB::transaction(function () use ($movements, $type, $reference, $notes) {
+            foreach ($movements as $movement) {
+                if ((float) $movement->qty >= 0) {
+                    continue;
+                }
+                $lot = StockLot::query()->lockForUpdate()->findOrFail($movement->stock_lot_id);
+                $lot->qty = (float) $lot->qty - (float) $movement->qty;
+                $lot->save();
+                $this->record($lot, -(float) $movement->qty, $type, $reference ?? $movement->reference, now(), $notes);
+            }
+        });
+    }
+
+    public function availableQty(Item $item, ?int $warehouseId = null): float
+    {
+        return (float) StockLot::query()
+            ->where('item_id', $item->id)
+            ->when($warehouseId, fn ($q) => $q->where('warehouse_id', $warehouseId))
+            ->sum('qty');
     }
 
     /** Nilai stok (Rp) sesuai sisa lot. */

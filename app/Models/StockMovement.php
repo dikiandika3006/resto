@@ -14,6 +14,7 @@ class StockMovement extends Model
         'produksi_keluar' => 'Produksi (bahan keluar)',
         'produksi_masuk' => 'Produksi (hasil masuk)',
         'penjualan' => 'Penjualan',
+        'batal_penjualan' => 'Batal penjualan',
         'waste' => 'Waste',
         'mutasi_keluar' => 'Mutasi keluar',
         'mutasi_masuk' => 'Mutasi masuk',
