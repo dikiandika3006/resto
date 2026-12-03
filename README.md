@@ -22,6 +22,7 @@ Stack: Laravel 13, Filament 5, MySQL (laragon), PHP 8.3+.
 
 **POS & kasir (sudah jalan)**
 
+- Layar kasir terasa instan: keranjang dan total dihitung di browser, server hanya dipanggil saat bayar (dan menghitung ulang)
 - Layar kasir: pilih kanal (dine-in, takeaway, ojol), cari menu per kategori, add-on per baris, meja & nama pelanggan,
   diskon, PB1 & service sesuai pengaturan, pembulatan, bayar tunai (tombol uang pas / pecahan) atau non-tunai, kembalian
 - Saat bayar, stok bahan dipotong otomatis sesuai resep (FIFO), termasuk add-on. Bahan WIP yang belum dimasak batch
@@ -62,8 +63,10 @@ Buka http://resto.test/admin (atau `php artisan serve` lalu http://127.0.0.1:800
 
 Login awal: `owner@resto.test` / `password` (ganti setelah login).
 
-Seeder mengisi data dasar (gudang, satuan, kanal, alasan waste/selisih) dan contoh menu
-**Nasi Ayam Geprek** lengkap dengan resep bertingkat dan saldo awal stok, supaya angka HPP langsung kelihatan.
+Seeder mengisi data dasar (gudang, satuan, kanal, metode bayar, alasan waste/selisih) dan 17 contoh menu
+(makanan, camilan, minuman) lengkap dengan resep bertingkat, add-on, harga per kanal, dan saldo awal stok,
+supaya angka HPP dan kasir langsung bisa dicoba. Untuk menambah contoh menu ke database yang sudah ada:
+`php artisan db:seed --class=SampleMenuSeeder` (aman diulang).
 Di lingkungan `production`, contoh data tidak diisi.
 
 ## Test

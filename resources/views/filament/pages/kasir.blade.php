@@ -1,10 +1,3 @@
-@php
-    use App\Support\Fmt;
-    $totals = $this->totals;
-    $setting = \App\Models\Setting::current();
-    $method = $this->paymentMethods->firstWhere('id', $paymentMethodId);
-@endphp
-
 <x-filament-panels::page>
     <style>
         .pos { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1rem; align-items: start; }
@@ -42,39 +35,36 @@
         <div class="pos-warn">Shift kasir belum dibuka. Klik <b>Buka shift</b> di kanan atas dan isi modal awal di laci sebelum mulai transaksi.</div>
     @endif
 
-    <div class="pos">
+    <div wire:ignore x-data="kasir(@js($this->posData()))" class="pos">
         {{-- KIRI: daftar menu --}}
         <div class="pos-card">
             <div class="pos-row" style="justify-content: space-between">
                 <div class="pos-row">
-                    @foreach ($this->channels as $ch)
-                        <button type="button" class="pos-chip {{ $channelId === $ch->id ? 'on' : '' }}" wire:click="$set('channelId', {{ $ch->id }})">{{ $ch->name }}</button>
-                    @endforeach
+                    <template x-for="ch in data.channels" :key="ch.id">
+                        <button type="button" class="pos-chip" :class="{ on: channelId === ch.id }" @click="channelId = ch.id; syncAmount()" x-text="ch.name"></button>
+                    </template>
                 </div>
                 <div style="min-width: 220px; flex: 1; max-width: 320px">
-                    <input type="search" class="pos-input" placeholder="Cari menu…" wire:model.live.debounce.300ms="search">
+                    <input type="search" class="pos-input" placeholder="Cari menu…" x-model="search">
                 </div>
             </div>
 
             <div class="pos-row" style="margin-top: .75rem">
-                <button type="button" class="pos-chip {{ $categoryId === null ? 'on' : '' }}" wire:click="$set('categoryId', null)">Semua</button>
-                @foreach ($this->categories as $cat)
-                    <button type="button" class="pos-chip {{ $categoryId === $cat->id ? 'on' : '' }}" wire:click="$set('categoryId', {{ $cat->id }})">{{ $cat->name }}</button>
-                @endforeach
+                <button type="button" class="pos-chip" :class="{ on: categoryId === null }" @click="categoryId = null">Semua</button>
+                <template x-for="cat in data.categories" :key="cat.id">
+                    <button type="button" class="pos-chip" :class="{ on: categoryId === cat.id }" @click="categoryId = cat.id" x-text="cat.name"></button>
+                </template>
             </div>
 
             <div class="pos-grid">
-                @forelse ($this->menus as $m)
-                    <button type="button" class="pos-menu {{ $m['price'] === null ? 'disabled' : '' }}" wire:click="addMenu({{ $m['id'] }})" wire:key="menu-{{ $m['id'] }}">
-                        @if ($m['image'])
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($m['image']) }}" alt="">
-                        @endif
-                        <span class="name">{{ $m['name'] }}</span>
-                        <span class="price">{{ $m['price'] === null ? 'Belum ada harga' : Fmt::rp($m['price']) }}@if ($m['has_modifiers']) · + add-on @endif</span>
+                <template x-for="m in visibleMenus" :key="m.id">
+                    <button type="button" class="pos-menu" :class="{ disabled: priceOf(m) === null }" @click="add(m)">
+                        <template x-if="m.image"><img :src="m.image" alt=""></template>
+                        <span class="name" x-text="m.name"></span>
+                        <span class="price" x-text="(priceOf(m) === null ? 'Belum ada harga' : rp(priceOf(m))) + (m.modifiers.length ? ' · + add-on' : '')"></span>
                     </button>
-                @empty
-                    <div class="pos-muted">Tidak ada menu.</div>
-                @endforelse
+                </template>
+                <div class="pos-muted" x-show="visibleMenus.length === 0">Tidak ada menu.</div>
             </div>
         </div>
 
@@ -83,108 +73,217 @@
             <div class="pos-row" style="gap: .5rem; flex-wrap: nowrap">
                 <div style="flex: 1">
                     <label class="pos-label">Meja</label>
-                    <input class="pos-input" wire:model.blur="tableNo" placeholder="No. meja">
+                    <input class="pos-input" x-model="tableNo" placeholder="No. meja">
                 </div>
                 <div style="flex: 2">
                     <label class="pos-label">Nama pelanggan / no. order ojol</label>
-                    <input class="pos-input" wire:model.blur="customerName" placeholder="Opsional">
+                    <input class="pos-input" x-model="customerName" placeholder="Opsional">
                 </div>
             </div>
 
             <div style="margin-top: .75rem; max-height: 42vh; overflow-y: auto">
-                @forelse ($this->lines as $line)
-                    <div class="pos-line" wire:key="line-{{ $line['key'] }}">
+                <template x-for="line in cart" :key="line.key">
+                    <div class="pos-line">
                         <div class="pos-line-top">
                             <div>
-                                <div style="font-weight: 600">{{ $line['name'] }}</div>
-                                <div class="pos-muted">{{ $line['unit'] === null ? 'Belum ada harga di kanal ini' : Fmt::rp($line['unit']) }}</div>
+                                <div style="font-weight: 600" x-text="line.name"></div>
+                                <div class="pos-muted" x-text="unitPrice(line) === null ? 'Belum ada harga di kanal ini' : rp(unitPrice(line))"></div>
                             </div>
                             <div style="text-align: right">
-                                <div style="font-weight: 600">{{ $line['total'] === null ? '-' : Fmt::rp($line['total']) }}</div>
+                                <div style="font-weight: 600" x-text="unitPrice(line) === null ? '-' : rp(unitPrice(line) * line.qty)"></div>
                                 <div class="pos-qty" style="margin-top: .3rem">
-                                    <button type="button" wire:click="decrement('{{ $line['key'] }}')">−</button>
-                                    <span style="min-width: 1.5rem; text-align: center">{{ $line['qty'] }}</span>
-                                    <button type="button" wire:click="increment('{{ $line['key'] }}')">+</button>
-                                    <button type="button" class="pos-x" title="Hapus" wire:click="removeLine('{{ $line['key'] }}')">✕</button>
+                                    <button type="button" @click="dec(line)">−</button>
+                                    <span style="min-width: 1.5rem; text-align: center" x-text="line.qty"></span>
+                                    <button type="button" @click="line.qty++; syncAmount()">+</button>
+                                    <button type="button" class="pos-x" title="Hapus" @click="remove(line)">✕</button>
                                 </div>
                             </div>
                         </div>
-                        @if ($line['available_modifiers']->isNotEmpty())
-                            <div class="pos-mods">
-                                @foreach ($line['available_modifiers'] as $mod)
-                                    <button type="button" class="pos-chip {{ in_array($mod->id, $line['modifier_ids']) ? 'on' : '' }}" wire:click="toggleModifier('{{ $line['key'] }}', {{ $mod->id }})">
-                                        {{ $mod->name }}@if ((float) $mod->price > 0) +{{ Fmt::rp($mod->price) }}@endif
-                                    </button>
-                                @endforeach
-                            </div>
-                        @endif
+                        <div class="pos-mods" x-show="menuOf(line).modifiers.length">
+                            <template x-for="mod in menuOf(line).modifiers" :key="mod.id">
+                                <button type="button" class="pos-chip" :class="{ on: line.modifier_ids.includes(mod.id) }" @click="toggleMod(line, mod)"
+                                    x-text="mod.name + (mod.price > 0 ? ' +' + rp(mod.price) : '')"></button>
+                            </template>
+                        </div>
                     </div>
-                @empty
-                    <div class="pos-muted" style="padding: 1.5rem 0; text-align: center">Keranjang kosong. Klik menu di kiri untuk menambah.</div>
-                @endforelse
+                </template>
+                <div class="pos-muted" style="padding: 1.5rem 0; text-align: center" x-show="cart.length === 0">Keranjang kosong. Klik menu di kiri untuk menambah.</div>
             </div>
 
-            @if ($cart !== [])
-                <div style="margin-top: .75rem">
-                    <div class="pos-sum"><span>Subtotal</span><span>{{ Fmt::rp($totals['subtotal']) }}</span></div>
-                    <div class="pos-sum" style="align-items: center">
-                        <span>Diskon</span>
-                        <input type="number" min="0" class="pos-input" style="max-width: 140px; text-align: right; padding: .25rem .5rem" wire:model.live.debounce.400ms="orderDiscount">
-                    </div>
-                    @if ($setting->serviceEnabled())
-                        <div class="pos-sum"><span>Service {{ Fmt::qty($totals['service_percent']) }}%</span><span>{{ Fmt::rp($totals['service']) }}</span></div>
-                    @endif
-                    @if ($setting->taxEnabled())
-                        <div class="pos-sum"><span>PB1 {{ Fmt::qty($totals['tax_percent']) }}%</span><span>{{ Fmt::rp($totals['tax']) }}</span></div>
-                    @endif
-                    @if ((float) $totals['rounding'] != 0)
-                        <div class="pos-sum"><span>Pembulatan</span><span>{{ Fmt::rp($totals['rounding']) }}</span></div>
-                    @endif
-                    <div class="pos-total"><span>Total</span><span>{{ Fmt::rp($totals['total']) }}</span></div>
-
-                    <label class="pos-label" style="margin-top: .5rem">Metode bayar</label>
-                    <div class="pos-row">
-                        @foreach ($this->paymentMethods as $pm)
-                            <button type="button" class="pos-chip {{ $paymentMethodId === $pm->id ? 'on' : '' }}" wire:click="selectPaymentMethod({{ $pm->id }})">{{ $pm->name }}</button>
-                        @endforeach
-                    </div>
-
-                    <label class="pos-label" style="margin-top: .75rem">{{ $method?->is_cash ? 'Uang diterima' : 'Nominal' }}</label>
-                    <input type="number" min="0" class="pos-input" style="font-size: 1.1rem" wire:model.live.debounce.300ms="paymentAmount" placeholder="0">
-
-                    @if ($method?->is_cash)
-                        @php
-                            $t = (float) $totals['total'];
-                            $quick = collect([$t, ceil($t / 10000) * 10000, ceil($t / 50000) * 50000, ceil($t / 100000) * 100000])->unique()->values();
-                        @endphp
-                        <div class="pos-row" style="margin-top: .4rem">
-                            @foreach ($quick as $q)
-                                <button type="button" class="pos-chip" wire:click="setAmount({{ $q }})">{{ $loop->first ? 'Uang pas' : Fmt::rp($q) }}</button>
-                            @endforeach
-                        </div>
-                        <div class="pos-sum" style="margin-top: .5rem; font-weight: 600"><span>Kembalian</span><span>{{ Fmt::rp($this->change) }}</span></div>
-                    @else
-                        <input class="pos-input" style="margin-top: .4rem" wire:model.blur="paymentReference" placeholder="No. referensi (opsional)">
-                    @endif
-
-                    <div class="pos-row" style="margin-top: .9rem; flex-wrap: nowrap">
-                        <button type="button" class="pos-chip" style="padding: .85rem 1rem" wire:click="clearCart" wire:confirm="Kosongkan keranjang?">Batal</button>
-                        <button type="button" class="pos-pay" wire:click="pay" wire:loading.attr="disabled"
-                            @disabled(! $this->shift || (float) ($paymentAmount ?: 0) < (float) $totals['total'])>
-                            <span wire:loading.remove wire:target="pay">Bayar {{ Fmt::rp($totals['total']) }}</span>
-                            <span wire:loading wire:target="pay">Memproses…</span>
-                        </button>
-                    </div>
+            <div style="margin-top: .75rem" x-show="cart.length > 0">
+                <div class="pos-sum"><span>Subtotal</span><span x-text="rp(totals.subtotal)"></span></div>
+                <div class="pos-sum" style="align-items: center">
+                    <span>Diskon</span>
+                    <input type="number" min="0" class="pos-input" style="max-width: 140px; text-align: right; padding: .25rem .5rem" x-model.number="discount" @input="syncAmount()">
                 </div>
-            @endif
+                <div class="pos-sum" x-show="data.setting.service > 0"><span x-text="'Service ' + data.setting.service + '%'"></span><span x-text="rp(totals.service)"></span></div>
+                <div class="pos-sum" x-show="data.setting.tax > 0"><span x-text="'PB1 ' + data.setting.tax + '%'"></span><span x-text="rp(totals.tax)"></span></div>
+                <div class="pos-sum" x-show="totals.rounding !== 0"><span>Pembulatan</span><span x-text="rp(totals.rounding)"></span></div>
+                <div class="pos-total"><span>Total</span><span x-text="rp(totals.total)"></span></div>
+
+                <label class="pos-label" style="margin-top: .5rem">Metode bayar</label>
+                <div class="pos-row">
+                    <template x-for="pm in data.paymentMethods" :key="pm.id">
+                        <button type="button" class="pos-chip" :class="{ on: paymentMethodId === pm.id }" @click="paymentMethodId = pm.id; syncAmount()" x-text="pm.name"></button>
+                    </template>
+                </div>
+
+                <label class="pos-label" style="margin-top: .75rem" x-text="method?.is_cash ? 'Uang diterima' : 'Nominal'"></label>
+                <input type="number" min="0" class="pos-input" style="font-size: 1.1rem" x-model.number="amount" placeholder="0">
+
+                <template x-if="method?.is_cash">
+                    <div>
+                        <div class="pos-row" style="margin-top: .4rem">
+                            <template x-for="(q, i) in quickAmounts" :key="q">
+                                <button type="button" class="pos-chip" @click="amount = q" x-text="i === 0 ? 'Uang pas' : rp(q)"></button>
+                            </template>
+                        </div>
+                        <div class="pos-sum" style="margin-top: .5rem; font-weight: 600"><span>Kembalian</span><span x-text="rp(Math.max(0, (amount || 0) - totals.total))"></span></div>
+                    </div>
+                </template>
+                <template x-if="method && ! method.is_cash">
+                    <input class="pos-input" style="margin-top: .4rem" x-model="reference" placeholder="No. referensi (opsional)">
+                </template>
+
+                <div class="pos-row" style="margin-top: .9rem; flex-wrap: nowrap">
+                    <button type="button" class="pos-chip" style="padding: .85rem 1rem" @click="confirm('Kosongkan keranjang?') && reset()">Batal</button>
+                    <button type="button" class="pos-pay" @click="pay()" :disabled="busy || (amount || 0) < totals.total || hasMissingPrice">
+                        <span x-text="busy ? 'Memproses…' : 'Bayar ' + rp(totals.total)"></span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
     @script
     <script>
-        $wire.on('open-receipt', ({ url }) => {
-            window.open(url, 'struk', 'width=380,height=640');
-        });
+        Alpine.data('kasir', (data) => ({
+            data,
+            channelId: data.defaultChannelId,
+            categoryId: null,
+            search: '',
+            tableNo: '',
+            customerName: '',
+            cart: [],
+            discount: 0,
+            paymentMethodId: data.paymentMethods[0]?.id ?? null,
+            amount: null,
+            reference: '',
+            busy: false,
+            menusById: Object.fromEntries(data.menus.map((m) => [m.id, m])),
+
+            rp(v) {
+                const n = Math.round(Number(v) || 0);
+                return (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(n).toLocaleString('id-ID');
+            },
+            get visibleMenus() {
+                const q = this.search.trim().toLowerCase();
+                return this.data.menus.filter((m) =>
+                    (this.categoryId === null || m.category_id === this.categoryId) &&
+                    (q === '' || m.name.toLowerCase().includes(q) || (m.code || '').toLowerCase().includes(q)));
+            },
+            get method() {
+                return this.data.paymentMethods.find((p) => p.id === this.paymentMethodId);
+            },
+            priceOf(m) {
+                const p = m.prices[this.channelId];
+                return p === undefined ? null : p;
+            },
+            menuOf(line) {
+                return this.menusById[line.menu_id];
+            },
+            unitPrice(line) {
+                const m = this.menuOf(line);
+                const p = this.priceOf(m);
+                if (p === null) return null;
+                return p + m.modifiers.filter((x) => line.modifier_ids.includes(x.id)).reduce((s, x) => s + x.price, 0);
+            },
+            get hasMissingPrice() {
+                return this.cart.some((l) => this.unitPrice(l) === null);
+            },
+            get totals() {
+                const s = this.data.setting;
+                const subtotal = this.cart.reduce((sum, l) => sum + (this.unitPrice(l) ?? 0) * l.qty, 0);
+                const discount = Math.min(Math.max(Number(this.discount) || 0, 0), subtotal);
+                const base = subtotal - discount;
+                const service = Math.round(base * s.service / 100);
+                const tax = Math.round((base + (s.taxOnService ? service : 0)) * s.tax / 100);
+                const gross = base + service + tax;
+                const total = s.rounding > 0 ? Math.round(gross / s.rounding) * s.rounding : gross;
+                return { subtotal, discount, service, tax, rounding: total - gross, total };
+            },
+            get quickAmounts() {
+                const t = this.totals.total;
+                return [...new Set([t, Math.ceil(t / 10000) * 10000, Math.ceil(t / 50000) * 50000, Math.ceil(t / 100000) * 100000])];
+            },
+            add(m) {
+                if (this.priceOf(m) === null) {
+                    new FilamentNotification().title(m.name + ' belum punya harga di kanal ini').warning().send();
+                    return;
+                }
+                const same = this.cart.find((l) => l.menu_id === m.id && l.modifier_ids.length === 0);
+                if (same) same.qty++;
+                else this.cart.push({ key: crypto.randomUUID(), menu_id: m.id, name: m.name, qty: 1, modifier_ids: [], notes: '' });
+                this.syncAmount();
+            },
+            dec(line) {
+                if (line.qty > 1) line.qty--;
+                else this.remove(line);
+                this.syncAmount();
+            },
+            remove(line) {
+                this.cart = this.cart.filter((l) => l.key !== line.key);
+                this.syncAmount();
+            },
+            toggleMod(line, mod) {
+                line.modifier_ids = line.modifier_ids.includes(mod.id)
+                    ? line.modifier_ids.filter((id) => id !== mod.id)
+                    : [...line.modifier_ids, mod.id];
+                this.syncAmount();
+            },
+            // Non-tunai selalu nominal pas; tunai diisi kasir
+            syncAmount() {
+                this.$nextTick(() => {
+                    if (this.method && ! this.method.is_cash) this.amount = this.totals.total;
+                });
+            },
+            reset() {
+                this.cart = [];
+                this.discount = 0;
+                this.tableNo = '';
+                this.customerName = '';
+                this.amount = null;
+                this.reference = '';
+            },
+            async pay() {
+                if (this.busy) return;
+                this.busy = true;
+                try {
+                    const res = await $wire.pay({
+                        cart: this.cart.map((l) => ({ menu_id: l.menu_id, qty: l.qty, modifier_ids: l.modifier_ids, notes: l.notes })),
+                        channel_id: this.channelId,
+                        payment_method_id: this.paymentMethodId,
+                        amount: Number(this.amount) || 0,
+                        reference: this.reference,
+                        table_no: this.tableNo,
+                        customer_name: this.customerName,
+                        discount: Number(this.discount) || 0,
+                    });
+                    if (! res.ok) {
+                        new FilamentNotification().title('Transaksi gagal').body(res.message).danger().send();
+                        return;
+                    }
+                    new FilamentNotification().title(res.message)
+                        .body(res.change > 0 ? 'Kembalian ' + this.rp(res.change) : null).success().send();
+                    window.open(res.receipt_url, 'struk', 'width=380,height=640');
+                    this.reset();
+                } catch (e) {
+                    new FilamentNotification().title('Gagal menghubungi server').body('Coba lagi.').danger().send();
+                } finally {
+                    this.busy = false;
+                }
+            },
+        }));
     </script>
     @endscript
 </x-filament-panels::page>

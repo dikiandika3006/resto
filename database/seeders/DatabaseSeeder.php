@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MasterDataSeeder::class);
 
         if (! app()->isProduction()) {
-            $this->call(DemoSeeder::class);
+            $this->call([DemoSeeder::class, SampleMenuSeeder::class]);
         }
     }
 }
