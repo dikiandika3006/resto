@@ -2,9 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\Role;
 use App\Models\Item;
 use App\Models\Menu;
 use App\Models\StockLot;
+use App\Models\User;
 use App\Services\CostingService;
 use App\Services\StockService;
 use App\Support\Fmt;
@@ -14,6 +16,13 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 class InventoryOverview extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
+
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->hasRole(Role::Manager, Role::Gudang, Role::Dapur);
+    }
 
     protected function getStats(): array
     {

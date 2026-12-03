@@ -33,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Orange,
             ])
             ->navigationGroups([
+                NavigationGroup::make('Penjualan'),
                 NavigationGroup::make('Menu & resep'),
                 NavigationGroup::make('Inventory'),
                 NavigationGroup::make('Master data'),

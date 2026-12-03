@@ -20,12 +20,23 @@ Stack: Laravel 13, Filament 5, MySQL (laragon), PHP 8.3+.
 - User & peran: pemilik, manajer, kasir, dapur, gudang
 - Dasbor: nilai stok, bahan di bawah minimum, lot hampir kedaluwarsa, menu di atas target food cost
 
+**POS & kasir (sudah jalan)**
+
+- Layar kasir: pilih kanal (dine-in, takeaway, ojol), cari menu per kategori, add-on per baris, meja & nama pelanggan,
+  diskon, PB1 & service sesuai pengaturan, pembulatan, bayar tunai (tombol uang pas / pecahan) atau non-tunai, kembalian
+- Saat bayar, stok bahan dipotong otomatis sesuai resep (FIFO), termasuk add-on. Bahan WIP yang belum dimasak batch
+  dipotong dari bahan bakunya. Kalau stok bahan kurang, transaksi ditolak dan tidak ada yang tersimpan
+- HPP per porsi disimpan di tiap baris penjualan (`hpp_snapshot`) supaya laporan margin lama tidak berubah
+- Struk 58 mm (otomatis terbuka untuk dicetak), cetak ulang dari daftar penjualan
+- Buka/tutup shift kasir: modal awal, kas seharusnya vs hasil hitung, selisih kas
+- Daftar penjualan (kasir hanya melihat transaksinya sendiri), batal transaksi oleh manajer/pemilik: stok kembali ke lot asal
+
 **Berikutnya**
 
 | Fase | Isi |
 | --- | --- |
 | 2 · Arus barang | Pembelian (PO, terima barang, bayar supplier), produksi batch dengan yield aktual, mutasi antar gudang, stok opname mingguan/harian dengan persetujuan pemilik |
-| 3 · Jualan | POS kasir + backflush stok per resep, layar dapur (KDS), tutup shift |
+| 3 · Jualan (sisa) | Layar dapur (KDS), split bill, pembayaran campuran |
 | 4 · Kontrol | Waste, usage teoritis vs aktual, menu engineering |
 | 5 · Keuangan | Jurnal otomatis, kas & bank, hutang/piutang, laba rugi, arus kas, neraca, tutup buku bulanan |
 
