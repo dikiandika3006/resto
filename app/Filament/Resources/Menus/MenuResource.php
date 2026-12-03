@@ -23,7 +23,9 @@ class MenuResource extends Resource
 
     protected static ?string $model = Menu::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::BookOpen;
 
     protected static string|UnitEnum|null $navigationGroup = 'Menu & resep';
 

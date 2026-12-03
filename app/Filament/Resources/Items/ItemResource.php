@@ -25,6 +25,8 @@ class ItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Cube;
+
     protected static string|UnitEnum|null $navigationGroup = 'Master data';
 
     protected static ?int $navigationSort = 10;

@@ -26,7 +26,9 @@ class WarehouseResource extends Resource
 
     protected static ?string $model = Warehouse::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::BuildingOffice2;
 
     protected static string|UnitEnum|null $navigationGroup = 'Master data';
 

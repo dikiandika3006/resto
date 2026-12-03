@@ -38,7 +38,9 @@ class SaleResource extends Resource
 
     protected static ?string $model = Sale::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::ShoppingBag;
 
     protected static string|UnitEnum|null $navigationGroup = 'Penjualan';
 

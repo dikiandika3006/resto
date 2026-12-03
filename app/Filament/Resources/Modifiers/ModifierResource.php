@@ -28,7 +28,9 @@ class ModifierResource extends Resource
 
     protected static ?string $model = Modifier::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPlusCircle;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Sparkles;
 
     protected static string|UnitEnum|null $navigationGroup = 'Menu & resep';
 

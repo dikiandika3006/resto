@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Menus\Tables;
 use App\Models\Menu;
 use App\Services\CostingService;
 use App\Support\Fmt;
+use App\Support\MenuIcon;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -31,7 +32,8 @@ class MenusTable
             ->defaultSort('code')
             ->columns([
                 TextColumn::make('code')->label('Kode')->searchable()->sortable(),
-                TextColumn::make('name')->label('Nama')->searchable()->sortable(),
+                TextColumn::make('name')->label('Nama')->searchable()->sortable()
+                    ->formatStateUsing(fn ($state, Menu $record) => ($record->icon ?: MenuIcon::forMenu($state, $record->category?->name)).'  '.$state),
                 TextColumn::make('category.name')->label('Kategori'),
                 TextColumn::make('price')->label('Harga dine-in')
                     ->state(fn (Menu $r) => $summary($r)['price'])->formatStateUsing(fn ($state) => Fmt::rp($state)),

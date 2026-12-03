@@ -23,7 +23,9 @@ class UnitResource extends Resource
 
     protected static ?string $model = Unit::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHashtag;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Hashtag;
 
     protected static string|UnitEnum|null $navigationGroup = 'Master data';
 

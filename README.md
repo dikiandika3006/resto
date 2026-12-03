@@ -1,4 +1,4 @@
-# Resto ERP
+﻿# Egao
 
 ERP untuk resto / F&B UMKM dengan proses masak: resep (BOM) bertingkat, HPP per porsi pakai FIFO,
 stok per lot, dan (nanti) POS, produksi batch, opname, sampai laporan keuangan.
@@ -7,14 +7,14 @@ Stack: Laravel 13, Filament 5, MySQL (laragon), PHP 8.3+.
 
 ## Status
 
-**Fase 1 · Fondasi (sudah jalan)**
+**Fase 1 Â· Fondasi (sudah jalan)**
 
 - Master data: outlet, gudang/lokasi, satuan & konversi, kategori bahan (dengan toleransi selisih opname),
   bahan baku / WIP / kemasan, supplier, kanal penjualan & komisi, kategori menu, alasan waste, alasan selisih stok
 - Menu dengan harga per kanal (dine-in, takeaway, GoFood, dst.) dan modifier / add-on
 - Resep (BOM) bertingkat: menu bisa memakai bahan WIP (bumbu dasar, sambal, nasi) yang punya resep sendiri
-- HPP per porsi = Σ (takaran ÷ yield bahan × harga FIFO) ÷ jumlah porsi; food cost % dan tanda merah kalau di atas target
-- Inventory dasar: stok per lot (tanggal masuk & kedaluwarsa), kartu stok, saldo awal stok (dokumen draft → posting → terkunci)
+- HPP per porsi = Î£ (takaran Ã· yield bahan Ã— harga FIFO) Ã· jumlah porsi; food cost % dan tanda merah kalau di atas target
+- Inventory dasar: stok per lot (tanggal masuk & kedaluwarsa), kartu stok, saldo awal stok (dokumen draft â†’ posting â†’ terkunci)
 - Semua perubahan stok lewat `App\Services\StockService` (keluar selalu FIFO)
 - Pengaturan outlet: PB1 dan service charge dalam persen (0 = tidak dipakai), pembulatan, target food cost, catatan struk
 - User & peran: pemilik, manajer, kasir, dapur, gudang
@@ -36,10 +36,10 @@ Stack: Laravel 13, Filament 5, MySQL (laragon), PHP 8.3+.
 
 | Fase | Isi |
 | --- | --- |
-| 2 · Arus barang | Pembelian (PO, terima barang, bayar supplier), produksi batch dengan yield aktual, mutasi antar gudang, stok opname mingguan/harian dengan persetujuan pemilik |
-| 3 · Jualan (sisa) | Layar dapur (KDS), split bill, pembayaran campuran |
-| 4 · Kontrol | Waste, usage teoritis vs aktual, menu engineering |
-| 5 · Keuangan | Jurnal otomatis, kas & bank, hutang/piutang, laba rugi, arus kas, neraca, tutup buku bulanan |
+| 2 Â· Arus barang | Pembelian (PO, terima barang, bayar supplier), produksi batch dengan yield aktual, mutasi antar gudang, stok opname mingguan/harian dengan persetujuan pemilik |
+| 3 Â· Jualan (sisa) | Layar dapur (KDS), split bill, pembayaran campuran |
+| 4 Â· Kontrol | Waste, usage teoritis vs aktual, menu engineering |
+| 5 Â· Keuangan | Jurnal otomatis, kas & bank, hutang/piutang, laba rugi, arus kas, neraca, tutup buku bulanan |
 
 ## Instalasi di laragon
 

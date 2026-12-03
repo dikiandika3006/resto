@@ -23,7 +23,9 @@ class RecipeResource extends Resource
 
     protected static ?string $model = Recipe::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFire;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Fire;
 
     protected static string|UnitEnum|null $navigationGroup = 'Menu & resep';
 

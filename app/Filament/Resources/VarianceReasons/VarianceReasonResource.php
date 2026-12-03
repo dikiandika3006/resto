@@ -25,6 +25,8 @@ class VarianceReasonResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
 
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Scale;
+
     protected static string|UnitEnum|null $navigationGroup = 'Master data';
 
     protected static ?int $navigationSort = 92;

@@ -24,7 +24,9 @@ class StockLotResource extends Resource
 
     protected static ?string $model = StockLot::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquare3Stack3d;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Square3Stack3d;
 
     protected static string|UnitEnum|null $navigationGroup = 'Inventory';
 

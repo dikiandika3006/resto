@@ -23,7 +23,9 @@ class CashShiftResource extends Resource
 
     protected static ?string $model = CashShift::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Banknotes;
 
     protected static string|UnitEnum|null $navigationGroup = 'Penjualan';
 

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,7 +29,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Resto ERP')
+            ->brandName('Egao')
+            ->brandLogo(asset('images/egao-logo.svg'))
+            ->darkModeBrandLogo(asset('images/egao-logo-dark.svg'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('images/egao-favicon.svg'))
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->colors([
                 'primary' => Color::Orange,
             ])

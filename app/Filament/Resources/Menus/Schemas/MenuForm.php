@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Menus\Schemas;
 use App\Models\Menu;
 use App\Services\CostingService;
 use App\Support\Fmt;
+use App\Support\MenuIcon;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
@@ -33,6 +34,9 @@ class MenuForm
                 Toggle::make('is_active')->label('Aktif dijual')->default(true),
                 Select::make('modifiers')->label('Modifier / add-on')->relationship('modifiers', 'name')
                     ->multiple()->preload()->columnSpanFull(),
+                TextInput::make('icon')->label('Ikon (emoji)')->maxLength(16)
+                    ->placeholder(fn ($get) => MenuIcon::forMenu($get('name')))
+                    ->helperText('Tampil di layar kasir kalau menu belum punya foto. Kosongkan untuk ikon otomatis. Di Windows tekan Win + . untuk memilih emoji.'),
                 FileUpload::make('image')->label('Foto')->image()->directory('menus')->columnSpanFull(),
             ]),
             Section::make('Harga per kanal')

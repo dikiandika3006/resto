@@ -26,7 +26,9 @@ use UnitEnum;
  */
 class Settings extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::AdjustmentsHorizontal;
 
     protected static string|UnitEnum|null $navigationGroup = 'Pengaturan';
 

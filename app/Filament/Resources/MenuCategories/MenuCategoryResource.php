@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Filament\Concerns\RestrictsToRoles;
 use App\Filament\Resources\MenuCategories\Pages\ManageMenuCategories;
 use App\Models\MenuCategory;
+use App\Support\MenuIcon;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -23,7 +24,9 @@ class MenuCategoryResource extends Resource
 
     protected static ?string $model = MenuCategory::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::RectangleStack;
 
     protected static string|UnitEnum|null $navigationGroup = 'Menu & resep';
 
@@ -42,6 +45,9 @@ class MenuCategoryResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label('Nama')->required()->unique(ignoreRecord: true),
+            TextInput::make('icon')->label('Ikon (emoji)')->maxLength(16)
+                ->placeholder(fn ($get) => MenuIcon::forCategory($get('name')))
+                ->helperText('Kosongkan untuk ikon otomatis.'),
             TextInput::make('sort')->label('Urutan')->numeric()->default(0),
         ]);
     }
@@ -52,7 +58,8 @@ class MenuCategoryResource extends Resource
             ->defaultSort('sort')
             ->reorderable('sort')
             ->columns([
-                TextColumn::make('name')->label('Nama')->searchable(),
+                TextColumn::make('name')->label('Nama')->searchable()
+                    ->formatStateUsing(fn ($state, MenuCategory $record) => ($record->icon ?: MenuIcon::forCategory($state)).'  '.$state),
                 TextColumn::make('menus_count')->label('Jumlah menu')->counts('menus'),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

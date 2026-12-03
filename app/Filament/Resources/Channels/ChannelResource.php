@@ -24,7 +24,9 @@ class ChannelResource extends Resource
 
     protected static ?string $model = Channel::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDevicePhoneMobile;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Signal;
 
     protected static string|UnitEnum|null $navigationGroup = 'Menu & resep';
 

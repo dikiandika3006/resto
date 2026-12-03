@@ -9,9 +9,16 @@
         .pos-chip.on { background: rgb(var(--primary-500, 249 115 22)); background: var(--primary-500, #f97316); border-color: transparent; color: #fff; }
         .pos-input { width: 100%; padding: .5rem .7rem; border-radius: .5rem; border: 1px solid rgba(128,128,128,.35); background: transparent; color: inherit; font-size: .9rem; }
         .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin-top: 1rem; }
-        .pos-menu { text-align: left; border: 1px solid rgba(128,128,128,.25); border-radius: .75rem; padding: .75rem; cursor: pointer; background: transparent; color: inherit; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; gap: .4rem; }
-        .pos-menu:hover { border-color: var(--primary-500, #f97316); }
-        .pos-menu img { width: 100%; height: 90px; object-fit: cover; border-radius: .5rem; }
+        .pos-menu { text-align: left; border: 1px solid rgba(128,128,128,.25); border-radius: .75rem; padding: .6rem; cursor: pointer; background: transparent; color: inherit; display: flex; flex-direction: column; gap: .45rem; transition: transform .1s, border-color .15s, box-shadow .15s; }
+        .pos-menu:hover { border-color: var(--primary-500, #f97316); box-shadow: 0 4px 14px rgba(249,115,22,.15); }
+        .pos-menu:active { transform: scale(.97); }
+        .pos-thumb { width: 100%; height: 84px; border-radius: .55rem; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; overflow: hidden; }
+        .pos-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .pos-t0 { background: #fff1e6; } .pos-t1 { background: #e7f6ec; } .pos-t2 { background: #e6f1fb; }
+        .pos-t3 { background: #fdeef3; } .pos-t4 { background: #f2edfc; } .pos-t5 { background: #fdf6dc; }
+        .dark .pos-thumb { background: rgba(255,255,255,.06); }
+        .pos-chip .ic { margin-right: .3rem; }
+        .pos-line-ic { font-size: 1.4rem; margin-right: .5rem; }
         .pos-menu .name { font-weight: 600; font-size: .92rem; line-height: 1.25; }
         .pos-menu .price { font-size: .85rem; opacity: .75; }
         .pos-menu.disabled { opacity: .45; }
@@ -52,14 +59,17 @@
             <div class="pos-row" style="margin-top: .75rem">
                 <button type="button" class="pos-chip" :class="{ on: categoryId === null }" @click="categoryId = null">Semua</button>
                 <template x-for="cat in data.categories" :key="cat.id">
-                    <button type="button" class="pos-chip" :class="{ on: categoryId === cat.id }" @click="categoryId = cat.id" x-text="cat.name"></button>
+                    <button type="button" class="pos-chip" :class="{ on: categoryId === cat.id }" @click="categoryId = cat.id"><span class="ic" x-text="cat.icon"></span><span x-text="cat.name"></span></button>
                 </template>
             </div>
 
             <div class="pos-grid">
                 <template x-for="m in visibleMenus" :key="m.id">
                     <button type="button" class="pos-menu" :class="{ disabled: priceOf(m) === null }" @click="add(m)">
-                        <template x-if="m.image"><img :src="m.image" alt=""></template>
+                        <div class="pos-thumb" :class="'pos-t' + (m.category_id % 6)">
+                            <template x-if="m.image"><img :src="m.image" alt=""></template>
+                            <template x-if="! m.image"><span x-text="m.icon"></span></template>
+                        </div>
                         <span class="name" x-text="m.name"></span>
                         <span class="price" x-text="(priceOf(m) === null ? 'Belum ada harga' : rp(priceOf(m))) + (m.modifiers.length ? ' · + add-on' : '')"></span>
                     </button>
@@ -85,9 +95,12 @@
                 <template x-for="line in cart" :key="line.key">
                     <div class="pos-line">
                         <div class="pos-line-top">
-                            <div>
-                                <div style="font-weight: 600" x-text="line.name"></div>
-                                <div class="pos-muted" x-text="unitPrice(line) === null ? 'Belum ada harga di kanal ini' : rp(unitPrice(line))"></div>
+                            <div style="display: flex; align-items: flex-start">
+                                <span class="pos-line-ic" x-text="menuOf(line).icon"></span>
+                                <div>
+                                    <div style="font-weight: 600" x-text="line.name"></div>
+                                    <div class="pos-muted" x-text="unitPrice(line) === null ? 'Belum ada harga di kanal ini' : rp(unitPrice(line))"></div>
+                                </div>
                             </div>
                             <div style="text-align: right">
                                 <div style="font-weight: 600" x-text="unitPrice(line) === null ? '-' : rp(unitPrice(line) * line.qty)"></div>

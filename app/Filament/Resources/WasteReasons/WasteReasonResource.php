@@ -25,6 +25,8 @@ class WasteReasonResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrash;
 
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Trash;
+
     protected static string|UnitEnum|null $navigationGroup = 'Master data';
 
     protected static ?int $navigationSort = 91;

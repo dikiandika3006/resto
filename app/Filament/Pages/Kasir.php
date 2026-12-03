@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\SaleService;
 use App\Services\ShiftService;
+use App\Support\MenuIcon;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -28,7 +29,9 @@ use UnitEnum;
 
 class Kasir extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::ShoppingCart;
 
     protected static string|UnitEnum|null $navigationGroup = 'Penjualan';
 
@@ -70,7 +73,7 @@ class Kasir extends Page
 
         $menus = Menu::query()
             ->where('is_active', true)
-            ->with(['prices', 'modifiers' => fn ($q) => $q->where('is_active', true)])
+            ->with(['category', 'prices', 'modifiers' => fn ($q) => $q->where('is_active', true)])
             ->orderBy('name')
             ->get()
             ->map(fn (Menu $m) => [
@@ -79,6 +82,7 @@ class Kasir extends Page
                 'code' => $m->code,
                 'category_id' => $m->menu_category_id,
                 'image' => $m->image ? Storage::url($m->image) : null,
+                'icon' => $m->icon ?: MenuIcon::forMenu($m->name, $m->category?->name),
                 'prices' => $m->prices->mapWithKeys(fn ($p) => [$p->channel_id => (float) $p->price]),
                 'modifiers' => $m->modifiers->map(fn ($mod) => ['id' => $mod->id, 'name' => $mod->name, 'price' => (float) $mod->price])->values(),
             ])
@@ -87,7 +91,9 @@ class Kasir extends Page
         return [
             'channels' => $channels->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'commission' => (float) $c->commission_percent])->values(),
             'defaultChannelId' => $channels->firstWhere('code', 'dine_in')?->id ?? $channels->first()?->id,
-            'categories' => MenuCategory::query()->orderBy('sort')->orderBy('name')->get(['id', 'name']),
+            'categories' => MenuCategory::query()->orderBy('sort')->orderBy('name')->get(['id', 'name', 'icon'])
+                ->map(fn (MenuCategory $c) => ['id' => $c->id, 'name' => $c->name, 'icon' => $c->icon ?: MenuIcon::forCategory($c->name)])
+                ->values(),
             'menus' => $menus,
             'paymentMethods' => PaymentMethod::query()->where('is_active', true)->orderBy('sort')->get(['id', 'name', 'is_cash']),
             'setting' => [

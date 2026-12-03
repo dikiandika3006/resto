@@ -29,6 +29,8 @@ class SupplierResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Truck;
+
     protected static string|UnitEnum|null $navigationGroup = 'Master data';
 
     protected static ?int $navigationSort = 30;
